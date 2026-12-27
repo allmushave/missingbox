@@ -28,7 +28,11 @@ $COMPOSER_BIN install --no-dev --prefer-dist --no-interaction --optimize-autoloa
 
 if command -v npm >/dev/null 2>&1; then
     echo "==> Building frontend assets with Vite..."
-    npm ci --no-audit --no-fund
+    if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+        npm ci --no-audit --no-fund
+    else
+        npm install --no-audit --no-fund
+    fi
     npm run build
 else
     echo "==> Skipping npm build (npm not found on PATH)"

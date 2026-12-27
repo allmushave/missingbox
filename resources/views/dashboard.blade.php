@@ -362,17 +362,17 @@
 
                                 <form method="POST" action="{{ route('devices.box-send') }}" class="space-y-3">
                                     @csrf
-                                    <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <div class="space-y-2.5">
                                         <input id="love-note-input" name="message" type="text" maxlength="120" value="{{ $physicalDevice->name }} คิดถึงนะ ♥"
-                                               class="flex-1 rounded-2xl bg-[#FFFBF4] border-2 border-ink px-4 py-3 text-sm font-semibold text-ink focus:bg-[#FFF7D6] focus:outline-none"
+                                               class="w-full rounded-2xl bg-[#FFFBF4] border-2 border-ink px-4 py-3 text-sm font-semibold text-ink focus:bg-[#FFF7D6] focus:outline-none"
                                                placeholder="พิมพ์ข้อความสั้นๆ ภาษาไทยหรืออังกฤษให้น้องหมาวิ่งไปบอก...">
-                                        <div class="flex items-center gap-2 shrink-0">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                             <button type="submit" name="kind" value="missing"
-                                                    class="keycap-btn rounded-2xl bg-[#FF5470] hover:bg-[#FF3D5E] px-4 py-3 text-sm font-extrabold text-white">
+                                                    class="keycap-btn w-full inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#FF5470] hover:bg-[#FF3D5E] px-4 py-3 text-sm font-extrabold text-white">
                                                 ♥ ส่ง Missing
                                             </button>
                                             <button type="submit" name="kind" value="power_missing"
-                                                    class="keycap-btn rounded-2xl bg-[#6C5CE7] hover:bg-[#5B4BC4] px-4 py-3 text-sm font-extrabold text-white">
+                                                    class="keycap-btn w-full inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#6C5CE7] hover:bg-[#5B4BC4] px-4 py-3 text-sm font-extrabold text-white">
                                                 ⚡ Power Missing
                                             </button>
                                         </div>
