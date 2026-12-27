@@ -141,15 +141,23 @@
                 </div>
 
                 <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <!-- Left: Tactile 6-Keycap Input Form -->
+                    <!-- Left: Tactile 6-Keycap Input Form + QR Scanner -->
                     <form id="claim-form" method="POST" action="{{ route('devices.claim') }}" class="lg:col-span-7 space-y-5">
                         @csrf
                         <input type="hidden" id="pairing_code" name="pairing_code" value="">
 
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-sm font-extrabold text-ink">
+                                รหัสเครื่อง 6 หลัก <span class="text-xs font-medium text-ink/55">(สแกน QR หรือกรอกเอง)</span>
+                            </span>
+                            <button type="button" id="open-qr-scan-btn"
+                                    class="keycap-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD166] hover:bg-[#FFC43D] px-3.5 py-2 text-xs font-extrabold text-ink">
+                                <span>📷</span>
+                                <span>สแกน QR Code จากหน้าจอกล่อง</span>
+                            </button>
+                        </div>
+
                         <div>
-                            <label class="block text-sm font-extrabold text-ink mb-2.5">
-                                รหัสเครื่อง 6 หลัก <span class="text-xs font-medium text-ink/55">(ตัวอักษรภาษาอังกฤษปนตัวเลข)</span>
-                            </label>
                             <div class="flex items-center gap-2 sm:gap-2.5" data-code-group="pairing_code">
                                 @for ($i = 0; $i < 6; $i++)
                                     <input type="text" inputmode="text" maxlength="1" autocomplete="off"
@@ -158,7 +166,7 @@
                                            placeholder="•">
                                 @endfor
                             </div>
-                            <p class="text-xs text-ink/55 mt-2">สามารถพิมพ์เรียงทีละตัว หรือวาง (Paste) รหัสทั้ง 6 หลักได้เลย</p>
+                            <p class="text-xs text-ink/55 mt-2">สแกน QR จากหน้าจอกล่องเพื่อเชื่อมต่ออัตโนมัติ หรือพิมพ์/วางรหัส 6 หลัก</p>
                         </div>
 
                         <div>
@@ -174,13 +182,13 @@
                         </button>
                     </form>
 
-                    <!-- Right: Visual Mini Hardware Screen Guide (Instead of dry numbered text!) -->
+                    <!-- Right: Visual Mini Hardware Screen Guide -->
                     <div class="lg:col-span-5 rounded-3xl bg-[#FFF7D6] border-2 border-ink p-5 space-y-4">
                         <div class="text-xs font-extrabold text-ink flex items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded-lg bg-[#FFD166] border border-ink">วิธีดูรหัสบนตัวเครื่อง</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-[#FFD166] border border-ink">วิธีดู QR / รหัสบนตัวเครื่อง</span>
                         </div>
 
-                        <!-- Mini Illustrated Missing Box Screen -->
+                        <!-- Mini Illustrated Missing Box Screen with QR -->
                         <div class="rounded-2xl bg-[#251F3A] border-2 border-ink p-3.5 text-white shadow-inner space-y-3">
                             <div class="flex items-center justify-between border-b border-white/15 pb-2">
                                 <span class="text-[11px] font-mono font-bold text-[#FFD166]">♥ MISSING BOX</span>
@@ -189,9 +197,16 @@
                                     <span class="w-4 h-4 rounded bg-emerald-500/30 border border-emerald-400 inline-block"></span>
                                 </div>
                             </div>
-                            <div class="rounded-xl bg-[#1A1529] border border-[#FFD166] py-3 px-2 text-center space-y-1">
-                                <div class="text-[10px] text-sky-300 font-medium">แตะปุ่มสีแดงกลางจอเพื่อแสดงรหัส</div>
-                                <div class="font-mono text-2xl font-extrabold tracking-[0.28em] text-[#FFD166]">A7K9P2</div>
+                            <div class="rounded-xl bg-[#1A1529] border border-[#FFD166] p-3 flex items-center gap-3">
+                                <div class="w-16 h-16 rounded-lg bg-white p-1.5 grid grid-cols-3 gap-0.5 shrink-0">
+                                    <span class="bg-ink rounded-[1px]"></span><span class="bg-white"></span><span class="bg-ink rounded-[1px]"></span>
+                                    <span class="bg-white"></span><span class="bg-ink rounded-[1px]"></span><span class="bg-white"></span>
+                                    <span class="bg-ink rounded-[1px]"></span><span class="bg-white"></span><span class="bg-ink rounded-[1px]"></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] text-sky-300 font-medium">สแกน QR หรือกรอกรหัส</div>
+                                    <div class="font-mono text-xl font-extrabold tracking-widest text-[#FFD166]">A7K9P2</div>
+                                </div>
                             </div>
                         </div>
 
@@ -202,13 +217,33 @@
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="font-extrabold text-[#FF5470]">2.</span>
-                                <span>แตะปุ่ม <strong>Sync สีแดง</strong> มุมขวาบน แล้วแตะไอคอนสีแดงกลางจอเพื่อขอรหัส</span>
+                                <span>แตะไอคอน <strong>Sync สีแดง</strong> บนหน้าจอ เครื่องจะสร้าง <strong>QR Code</strong> ให้อัตโนมัติ</span>
                             </li>
                             <li class="flex items-start gap-2">
                                 <span class="font-extrabold text-[#FF5470]">3.</span>
-                                <span>นำรหัสตัวใหญ่ที่ขึ้นกลางหน้าจอมากรอกในช่องด้านซ้าย</span>
+                                <span>กดปุ่ม <strong>สแกน QR Code</strong> ด้านซ้ายเพื่อผูกบัญชีทันที</span>
                             </li>
                         </ul>
+                    </div>
+
+                    <!-- QR Camera Scanner Modal -->
+                    <div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
+                        <div class="pop-card rounded-3xl bg-white max-w-md w-full overflow-hidden">
+                            <div class="bg-[#FFD166] border-b-2 border-ink px-5 py-3.5 flex items-center justify-between">
+                                <div class="font-extrabold text-sm text-ink flex items-center gap-2">
+                                    <span>📷</span>
+                                    <span>ส่องกล้องไปที่ QR Code บนหน้าจอกล่อง</span>
+                                </div>
+                                <button type="button" id="close-qr-scan-btn"
+                                        class="rounded-xl bg-white border-2 border-ink px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-[#FFE8EC]">
+                                    ปิด ✕
+                                </button>
+                            </div>
+                            <div class="p-5 space-y-3">
+                                <div id="qr-reader" class="w-full rounded-2xl overflow-hidden border-2 border-ink bg-black min-h-[260px]"></div>
+                                <div id="qr-scan-status" class="text-xs font-bold text-center text-ink/75">กำลังเปิดกล้อง...</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -671,9 +706,13 @@
     </main>
 </div>
 
+@if (! $physicalDevice)
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+@endif
 <script>
     const initialClaimed = {{ $physicalDevice ? 'true' : 'false' }};
     const initialPaired = {{ ($partnerDevice && ! $partnerDevice->is_virtual) ? 'true' : 'false' }};
+    const prefillPairCode = @json($prefillPairCode ?? '');
 
     // Interactive 6-slot mechanical keycap inputs
     document.querySelectorAll('[data-code-group]').forEach(group => {
@@ -726,6 +765,101 @@
             });
         });
     });
+
+    function fillPairingSlots(code) {
+        const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        const group = document.querySelector('[data-code-group="pairing_code"]');
+        const hidden = document.getElementById('pairing_code');
+        if (!group || !hidden) return false;
+        const slots = Array.from(group.querySelectorAll('input'));
+        slots.forEach((s, i) => { s.value = clean[i] || ''; });
+        hidden.value = clean;
+        return clean.length === 6;
+    }
+
+    function extractPairCode(rawText) {
+        const text = String(rawText || '').trim();
+        try {
+            const u = new URL(text);
+            const param = u.searchParams.get('pair') || u.searchParams.get('code') || '';
+            const c = param.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (/^[A-Z0-9]{6}$/.test(c)) return c;
+        } catch (e) {}
+        const match = text.toUpperCase().match(/\b([A-Z0-9]{6})\b/);
+        return match ? match[1] : '';
+    }
+
+    if (prefillPairCode && !initialClaimed) {
+        fillPairingSlots(prefillPairCode);
+    }
+
+    (function initQrScanner() {
+        const openBtn = document.getElementById('open-qr-scan-btn');
+        const closeBtn = document.getElementById('close-qr-scan-btn');
+        const modal = document.getElementById('qr-scanner-modal');
+        const statusEl = document.getElementById('qr-scan-status');
+        const claimForm = document.getElementById('claim-form');
+        if (!openBtn || !modal) return;
+
+        let html5Qr = null;
+        let scanning = false;
+
+        async function stopScanner() {
+            if (html5Qr && scanning) {
+                try {
+                    await html5Qr.stop();
+                    await html5Qr.clear();
+                } catch (e) {}
+            }
+            scanning = false;
+            modal.classList.add('hidden');
+        }
+
+        async function onScanSuccess(decodedText) {
+            const code = extractPairCode(decodedText);
+            if (!code) {
+                if (statusEl) statusEl.textContent = 'ไม่พบรหัส 6 หลักใน QR นี้ ลองส่องใหม่อีกครั้ง';
+                return;
+            }
+            if (statusEl) statusEl.textContent = `พบรหัส ${code} กำลังเชื่อมต่อ...`;
+            await stopScanner();
+            if (fillPairingSlots(code) && claimForm) {
+                claimForm.submit();
+            }
+        }
+
+        openBtn.addEventListener('click', async () => {
+            modal.classList.remove('hidden');
+            if (typeof Html5Qrcode === 'undefined') {
+                if (statusEl) statusEl.textContent = 'โหลดตัวสแกน QR ไม่สำเร็จ กรุณาเช็กอินเทอร์เน็ตหรือกรอกรหัส 6 หลัก';
+                return;
+            }
+            if (statusEl) statusEl.textContent = 'กำลังเปิดกล้อง...';
+            html5Qr = new Html5Qrcode('qr-reader');
+            const cfg = { fps: 10, qrbox: { width: 220, height: 220 } };
+            try {
+                await html5Qr.start({ facingMode: 'environment' }, cfg, onScanSuccess, () => {});
+                scanning = true;
+                if (statusEl) statusEl.textContent = 'ส่องกล้องให้ QR Code อยู่ภายในกรอบ';
+            } catch (err) {
+                try {
+                    const cams = await Html5Qrcode.getCameras();
+                    if (cams && cams.length) {
+                        await html5Qr.start(cams[0].id, cfg, onScanSuccess, () => {});
+                        scanning = true;
+                        if (statusEl) statusEl.textContent = 'ส่องกล้องให้ QR Code อยู่ภายในกรอบ';
+                        return;
+                    }
+                } catch (e2) {}
+                if (statusEl) statusEl.textContent = 'ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้องหรือกรอกรหัส 6 หลักแทน';
+            }
+        });
+
+        if (closeBtn) closeBtn.addEventListener('click', stopScanner);
+        modal.addEventListener('click', e => {
+            if (e.target === modal) stopScanner();
+        });
+    })();
 
     function copyBoxCode(code) {
         if (!navigator.clipboard) return;

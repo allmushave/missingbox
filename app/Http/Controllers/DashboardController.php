@@ -16,6 +16,7 @@ class DashboardController extends Controller
     {
         $user = $request->user()->load('socialAccounts');
         [$myBox, $partnerDevice, $messages, $todayCount, $totalCount] = $this->loadWorkspaceState($user->id);
+        $rawPair = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $request->query('pair', '')));
 
         return view('dashboard', [
             'user' => $user,
@@ -28,6 +29,7 @@ class DashboardController extends Controller
             'totalCount' => $totalCount,
             'deviceSettings' => $myBox?->resolvedSettings(),
             'settingsVersion' => (int) ($myBox?->settings_version ?? 0),
+            'prefillPairCode' => strlen($rawPair) === 6 ? $rawPair : '',
         ]);
     }
 

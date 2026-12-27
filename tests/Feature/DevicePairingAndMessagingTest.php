@@ -453,4 +453,15 @@ class DevicePairingAndMessagingTest extends TestCase
         ])->assertOk();
         $this->assertMatchesRegularExpression('/^[A-Z0-9]{6}$/', $reg->json('pairing_code'));
     }
+
+    public function test_dashboard_prefills_pairing_code_from_pair_query_parameter(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/dashboard?pair=4qe9h3')
+            ->assertOk()
+            ->assertSee('4QE9H3')
+            ->assertSee('open-qr-scan-btn');
+    }
 }
