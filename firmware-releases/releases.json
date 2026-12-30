@@ -1,7 +1,19 @@
 [
   {
-    "version": "3.7.0",
+    "version": "3.7.1",
     "active": true,
+    "file": "missingbox-3.7.1.bin",
+    "released_at": "2026-12-30",
+    "notes": "OTA test release v3.7.1 — Manual Wi-Fi update & live firmware reporting",
+    "changelog": [
+      "ทดสอบปล่อยเวอร์ชัน v3.7.1 สำหรับอัปเดตผ่าน Wi-Fi (Manual OTA)",
+      "รองรับกดปุ่ม UPD บนหน้า Settings เพื่อดาวน์โหลดเฟิร์มแวร์ใหม่และรีบูตอัตโนมัติ",
+      "รายงานเวอร์ชันปัจจุบันของเครื่องและประวัติ OTA กลับไปยังหน้า Admin"
+    ]
+  },
+  {
+    "version": "3.7.0",
+    "active": false,
     "file": "missingbox-3.7.0.bin",
     "released_at": "2026-12-30",
     "notes": "Full-screen cute dog animations, wall lettering มะเหนือ&มินนี่, Cloud HTTP OTA (min_spiffs 1.9MB)",
