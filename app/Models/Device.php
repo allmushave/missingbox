@@ -28,6 +28,7 @@ use Illuminate\Support\Str;
     'env_updated_at',
     'settings',
     'settings_version',
+    'firmware_version',
 ])]
 #[Hidden(['api_token_hash'])]
 class Device extends Model

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\DeviceApiController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/v1/device/register', [DeviceApiController::class, 'register']);
+Route::get('/v1/firmware/download', [DeviceApiController::class, 'downloadFirmware']);
 
 Route::prefix('v1/device')->middleware('device.auth')->group(function () {
     Route::get('/poll', [DeviceApiController::class, 'poll']);

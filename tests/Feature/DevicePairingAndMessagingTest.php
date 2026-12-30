@@ -464,4 +464,139 @@ class DevicePairingAndMessagingTest extends TestCase
             ->assertSee('4QE9H3')
             ->assertSee('open-qr-scan-btn');
     }
+
+    public function test_ota_firmware_metadata_in_poll_and_binary_download(): void
+    {
+        [$tok, $hash] = Device::issueToken();
+        $dev = Device::create([
+            'device_uid' => 'MBX-OTA-TEST',
+            'name' => 'OTA Box',
+            'is_virtual' => false,
+            'api_token_hash' => $hash,
+        ]);
+
+        $fwDir = storage_path('app/firmware');
+        $manifestPath = $fwDir.'/latest.json';
+        $activeOverridePath = $fwDir.'/active_version.txt';
+        $binPath = $fwDir.'/test_ota_dummy.bin';
+        $hadManifest = is_file($manifestPath);
+        $prevManifest = $hadManifest ? file_get_contents($manifestPath) : null;
+        $hadOverride = is_file($activeOverridePath);
+        $prevOverride = $hadOverride ? file_get_contents($activeOverridePath) : null;
+
+        try {
+            if ($hadManifest) {
+                unlink($manifestPath);
+            }
+            if ($hadOverride) {
+                unlink($activeOverridePath);
+            }
+            if (! is_dir($fwDir)) {
+                mkdir($fwDir, 0775, true);
+            }
+
+            // 1. Pausing OTA returns null in poll
+            file_put_contents($activeOverridePath, '__PAUSED__');
+            $headers = ['Authorization' => 'Bearer '.$tok];
+            $this->getJson('/api/v1/device/poll?fw=3.6.0', $headers)
+                ->assertOk()
+                ->assertJsonPath('firmware', null);
+            $this->assertSame('3.6.0', $dev->fresh()->firmware_version);
+
+            // 2. Git-tracked active release (3.7.0) appears when unpaused, and ?fw=3.7.0 records update log
+            unlink($activeOverridePath);
+            $this->getJson('/api/v1/device/poll?fw=3.7.0', $headers)
+                ->assertOk()
+                ->assertJsonPath('firmware.version', '3.7.0');
+            $this->assertDatabaseHas('firmware_update_logs', [
+                'device_id' => $dev->id,
+                'from_version' => '3.6.0',
+                'to_version' => '3.7.0',
+                'event' => 'reported_update',
+            ]);
+
+            // 3. Binary download streams & creates download log
+            $dl = $this->get('/api/v1/firmware/download?version=3.7.0&uid=MBX-OTA-TEST');
+            $dl->assertOk();
+            $this->assertSame('3.7.0', $dl->headers->get('X-Firmware-Version'));
+            $this->assertDatabaseHas('firmware_update_logs', [
+                'device_id' => $dev->id,
+                'to_version' => '3.7.0',
+                'event' => 'download',
+            ]);
+
+            // 4. Legacy hot-drop manifest override still works
+            $payload = str_repeat("ESP32_FIRMWARE_TEST_", 8);
+            file_put_contents($binPath, $payload);
+            file_put_contents($manifestPath, json_encode([
+                'version' => '3.7.1',
+                'file' => 'test_ota_dummy.bin',
+                'notes' => 'Test OTA build',
+            ]));
+
+            $this->getJson('/api/v1/device/poll', $headers)
+                ->assertOk()
+                ->assertJsonPath('firmware.version', '3.7.1')
+                ->assertJsonPath('firmware.size', strlen($payload))
+                ->assertJsonPath('firmware.notes', 'Test OTA build');
+        } finally {
+            if (is_file($binPath)) {
+                unlink($binPath);
+            }
+            if ($hadManifest && $prevManifest !== null) {
+                file_put_contents($manifestPath, $prevManifest);
+            } elseif (is_file($manifestPath)) {
+                unlink($manifestPath);
+            }
+            if ($hadOverride && $prevOverride !== null) {
+                file_put_contents($activeOverridePath, $prevOverride);
+            } elseif (is_file($activeOverridePath)) {
+                unlink($activeOverridePath);
+            }
+        }
+    }
+
+    public function test_admin_firmware_page_shows_versions_and_blocks_non_admin(): void
+    {
+        $admin = \App\Models\User::factory()->create([
+            'email' => 'user1@hotmail.com',
+        ]);
+        $other = \App\Models\User::factory()->create([
+            'email' => 'guest@example.com',
+        ]);
+
+        $activeOverridePath = storage_path('app/firmware/active_version.txt');
+        $hadOverride = is_file($activeOverridePath);
+        $prevOverride = $hadOverride ? file_get_contents($activeOverridePath) : null;
+
+        try {
+            $this->actingAs($other)
+                ->get('/admin/firmware')
+                ->assertForbidden();
+
+            $this->actingAs($admin)
+                ->get('/admin/firmware')
+                ->assertOk()
+                ->assertSee('v3.7.0')
+                ->assertSee('มะเหนือ&มินนี่')
+                ->assertSee('v3.6.0');
+
+            // Admin can pause and re-activate 3.7.0
+            $this->actingAs($admin)
+                ->post('/admin/firmware/activate', ['version' => ''])
+                ->assertRedirect();
+            $this->assertSame('__PAUSED__', trim((string) file_get_contents($activeOverridePath)));
+
+            $this->actingAs($admin)
+                ->post('/admin/firmware/activate', ['version' => '3.7.0'])
+                ->assertRedirect();
+            $this->assertSame('3.7.0', trim((string) file_get_contents($activeOverridePath)));
+        } finally {
+            if ($hadOverride && $prevOverride !== null) {
+                file_put_contents($activeOverridePath, $prevOverride);
+            } elseif (is_file($activeOverridePath)) {
+                unlink($activeOverridePath);
+            }
+        }
+    }
 }

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Device;
+use App\Models\FirmwareUpdateLog;
 use App\Models\HeartMessage;
 use App\Services\EnvironmentService;
+use App\Services\FirmwareReleaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -119,10 +121,24 @@ class DeviceApiController extends Controller
         ]);
     }
 
-    public function poll(Request $request, EnvironmentService $environmentService): JsonResponse
+    public function poll(Request $request, EnvironmentService $environmentService, FirmwareReleaseService $firmwareService): JsonResponse
     {
         /** @var Device $device */
         $device = $request->attributes->get('device');
+        $reportedFw = substr(trim((string) ($request->query('fw') ?: $request->header('X-Firmware-Version', ''))), 0, 24);
+        if ($reportedFw !== '' && $reportedFw !== $device->firmware_version) {
+            if ($device->firmware_version !== null && $device->firmware_version !== '') {
+                FirmwareUpdateLog::create([
+                    'device_id' => $device->id,
+                    'device_uid' => $device->device_uid,
+                    'from_version' => $device->firmware_version,
+                    'to_version' => $reportedFw,
+                    'event' => 'reported_update',
+                    'ip_address' => $request->ip(),
+                ]);
+            }
+            $device->firmware_version = $reportedFw;
+        }
         $device->forceFill(['last_seen_at' => now()])->save();
         $device->loadMissing(['user', 'pairedDevice.user']);
 
@@ -166,6 +182,8 @@ class DeviceApiController extends Controller
             }
         }
 
+        $fw = $firmwareService->activeRelease();
+
         return response()->json([
             'server_time' => now()->timestamp,
             'device_uid' => $device->device_uid,
@@ -181,6 +199,12 @@ class DeviceApiController extends Controller
             'environment' => $environment,
             'settings_version' => (int) ($device->settings_version ?? 0),
             'settings' => $device->resolvedSettings(),
+            'firmware' => $fw ? [
+                'version' => $fw['version'],
+                'url' => url('/api/v1/firmware/download'),
+                'size' => $fw['size'],
+                'notes' => $fw['notes'],
+            ] : null,
             'pending_message' => $pending ? [
                 'event_id' => $pending->event_id,
                 'from' => $pending->senderDevice->name,
@@ -351,6 +375,31 @@ class DeviceApiController extends Controller
             'ok' => true,
             'claimed' => false,
             'sync_status' => 'red',
+        ]);
+    }
+
+    public function downloadFirmware(Request $request, FirmwareReleaseService $firmwareService)
+    {
+        $fw = $firmwareService->resolveDownload($request->query('version'));
+        if (! $fw) {
+            return response()->json(['message' => 'No firmware release available.'], 404);
+        }
+
+        $uid = strtoupper(trim((string) $request->query('uid', '')));
+        $device = $uid !== '' ? Device::query()->where('device_uid', $uid)->first() : null;
+
+        FirmwareUpdateLog::create([
+            'device_id' => $device?->id,
+            'device_uid' => $uid !== '' ? $uid : null,
+            'from_version' => $device?->firmware_version,
+            'to_version' => $fw['version'],
+            'event' => 'download',
+            'ip_address' => $request->ip(),
+        ]);
+
+        return response()->file($fw['path'], [
+            'Content-Type' => 'application/octet-stream',
+            'X-Firmware-Version' => $fw['version'],
         ]);
     }
 }

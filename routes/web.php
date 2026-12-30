@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminFirmwareController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\DashboardController;
@@ -39,5 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/devices/location', [DevicePortalController::class, 'updateLocation'])->name('devices.location');
     Route::post('/devices/virtual-send', [DevicePortalController::class, 'sendFromVirtual'])->name('devices.virtual-send');
     Route::post('/devices/messages/{heartMessage}/read', [DevicePortalController::class, 'markReadOnVirtual'])->name('devices.messages.read');
+    Route::get('/admin/firmware', [AdminFirmwareController::class, 'index'])->name('admin.firmware.index');
+    Route::post('/admin/firmware/activate', [AdminFirmwareController::class, 'activate'])->name('admin.firmware.activate');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

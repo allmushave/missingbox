@@ -59,6 +59,13 @@
                         <div class="text-[10px] text-ink/60 leading-tight">{{ $user->email ?? 'บัญชี LINE' }}</div>
                     </div>
                 </div>
+                @if ($user->isAdmin())
+                    <a href="{{ route('admin.firmware.index') }}"
+                       class="keycap-btn rounded-xl bg-[#E4E1FF] hover:bg-[#D2CCFF] px-3 py-1.5 text-xs font-extrabold text-ink inline-flex items-center gap-1">
+                        <span>🛠</span>
+                        <span class="hidden sm:inline">Firmware Admin</span>
+                    </a>
+                @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit"

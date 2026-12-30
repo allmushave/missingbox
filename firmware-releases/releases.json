@@ -1,0 +1,40 @@
+[
+  {
+    "version": "3.7.0",
+    "active": true,
+    "file": "missingbox-3.7.0.bin",
+    "released_at": "2026-12-30",
+    "notes": "Full-screen cute dog animations, wall lettering มะเหนือ&มินนี่, Cloud HTTP OTA (min_spiffs 1.9MB)",
+    "changelog": [
+      "เปลี่ยนแอนิเมชันส่ง/รับข้อความเป็นแบบเต็มหน้าจอ (ซ่อนนาฬิกา อากาศ ทอง และปุ่มต่างๆ ชั่วคราว)",
+      "อัปเกรดสไปรต์น้องหมา 4 ท่าทาง (Sending / Missing / Power Missing / Received & Hug) พร้อมสัดส่วน มะเหนือ & มินนี่",
+      "เพิ่มตัวหนังสือติดผนัง มะเหนือ&มินนี่ บนฉากห้องสีม่วงพาสเทล",
+      "รองรับ Cloud HTTP OTA Auto-Update ผ่าน Wi-Fi พร้อม Partition min_spiffs 1.9 MB ต่อช่อง",
+      "QR Code หน้า Sync ปรับใช้โดเมน HTTPS ตามค่า SERVER อัตโนมัติ"
+    ]
+  },
+  {
+    "version": "3.6.0",
+    "active": false,
+    "file": null,
+    "released_at": "2026-12-27",
+    "notes": "QR Code Sync & Unsync confirmation modal + ILI9341 27MHz SPI fix",
+    "changelog": [
+      "สร้าง QR Code กลางหน้าจอ Sync สำหรับสแกนเชื่อมบัญชีจากหน้าเว็บ",
+      "เพิ่มหน้าต่างยืนยัน (! CONFIRM UNSYNC !) ป้องกันการกดยกเลิกการเชื่อมต่อโดยไม่ตั้งใจ",
+      "ลดความเร็ว SPI จอ ILI9341 (COM5) เป็น 27 MHz เพื่อลดอาการจอกระพริบ"
+    ]
+  },
+  {
+    "version": "3.5.0",
+    "active": false,
+    "file": null,
+    "released_at": "2026-12-25",
+    "notes": "1-press Missing / 2-press Power Missing combo, 2-way settings sync, PetHome cozy purple theme",
+    "changelog": [
+      "รองรับกดปุ่ม 1 ครั้งส่ง Missing และกด 2 ครั้งติดกันภายใน 450 ms ส่ง Power Missing",
+      "กดรับทราบข้อความแล้วบันทึกเวลาส่ง/ถึง/อ่านลงประวัติฝั่งเว็บ",
+      "ซิงก์การตั้งค่าภาษา ทิศทางหน้าจอ Timezone และเตือนราคาทองแบบ 2 ทาง"
+    ]
+  }
+]
