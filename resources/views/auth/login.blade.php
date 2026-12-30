@@ -3,11 +3,11 @@
 @section('title', 'เข้าสู่ระบบ — Missing Box')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center px-4 py-10">
+<div class="min-h-screen flex items-center justify-center px-4 py-6 sm:py-10">
     <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
         <!-- Left Colorful Brand Story Card -->
-        <div class="lg:col-span-6 pop-card rounded-3xl bg-[#FFE8EC] p-7 md:p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="order-2 lg:order-1 lg:col-span-6 pop-card rounded-3xl bg-[#FFE8EC] p-5 sm:p-7 md:p-8 flex flex-col justify-between relative overflow-hidden">
             <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#FFD166] border-2 border-ink opacity-80"></div>
             <div class="absolute -left-6 -bottom-8 w-28 h-28 rounded-full bg-[#A8F5DC] border-2 border-ink opacity-80"></div>
 
@@ -17,7 +17,7 @@
                     <span>Missing Box Desk Companion</span>
                 </div>
 
-                <h1 class="text-3xl md:text-4xl font-extrabold leading-tight tracking-tight text-ink">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight tracking-tight text-ink">
                     ส่งความคิดถึงข้ามโต๊ะ<br>
                     <span class="inline-block bg-[#FFD166] px-2.5 py-0.5 rounded-xl border-2 border-ink mt-1">ด้วยการกดปุ่มเดียว</span>
                 </h1>
@@ -62,7 +62,7 @@
         </div>
 
         <!-- Right Login Form Card -->
-        <div class="lg:col-span-6 pop-card rounded-3xl bg-white p-7 md:p-8 flex flex-col justify-center space-y-5">
+        <div class="order-1 lg:order-2 lg:col-span-6 pop-card rounded-3xl bg-white p-5 sm:p-7 md:p-8 flex flex-col justify-center space-y-5">
             <div>
                 <h2 class="text-2xl font-extrabold text-ink">ยินดีต้อนรับกลับมา 👋</h2>
                 <p class="text-sm text-ink/65 mt-1">เข้าสู่ระบบเพื่อจัดการกล่อง Missing Box ของคุณ</p>

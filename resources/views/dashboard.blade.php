@@ -98,7 +98,7 @@
         @endif
 
         <!-- Two-Stage Journey Progress Strip -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="rounded-2xl border-2 border-ink px-4 py-3 flex items-center gap-3 {{ $physicalDevice ? 'bg-[#D3F9E8]' : 'bg-[#FFD166] shadow-[0_4px_0_#1E1B2E]' }}">
                 <div class="w-8 h-8 rounded-xl border-2 border-ink flex items-center justify-center font-extrabold text-sm shrink-0 {{ $physicalDevice ? 'bg-[#06D6A0] text-white' : 'bg-white text-ink' }}">
                     {{ $physicalDevice ? '✓' : '1' }}
@@ -133,9 +133,9 @@
         @if (! $physicalDevice)
             <!-- STAGE 1: Unsynced — Colorful Tactile Claim Card + Illustrated Hardware Screen Guide -->
             <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                <div class="bg-[#FFE8EC] border-b-2 border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="bg-[#FFE8EC] border-b-2 border-ink px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-9 h-9 rounded-xl bg-[#FF5470] border-2 border-ink flex items-center justify-center text-white shadow-[0_2px_0_#1E1B2E]">
+                        <span class="w-9 h-9 rounded-xl bg-[#FF5470] border-2 border-ink flex items-center justify-center text-white shadow-[0_2px_0_#1E1B2E] shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.5 9A7 7 0 0118 6.7L19 9M18.5 15A7 7 0 016 17.3L5 15"/>
                             </svg>
@@ -147,7 +147,7 @@
                     </div>
                 </div>
 
-                <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="p-4 sm:p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
                     <!-- Left: Tactile 6-Keycap Input Form + QR Scanner -->
                     <form id="claim-form" method="POST" action="{{ route('devices.claim') }}" class="lg:col-span-7 space-y-5">
                         @csrf
@@ -158,18 +158,18 @@
                                 รหัสเครื่อง 6 หลัก <span class="text-xs font-medium text-ink/55">(สแกน QR หรือกรอกเอง)</span>
                             </span>
                             <button type="button" id="open-qr-scan-btn"
-                                    class="keycap-btn inline-flex items-center gap-1.5 rounded-xl bg-[#FFD166] hover:bg-[#FFC43D] px-3.5 py-2 text-xs font-extrabold text-ink">
+                                    class="keycap-btn w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FFD166] hover:bg-[#FFC43D] px-3.5 py-2 text-xs font-extrabold text-ink">
                                 <span>📷</span>
                                 <span>สแกน QR Code จากหน้าจอกล่อง</span>
                             </button>
                         </div>
 
                         <div>
-                            <div class="flex items-center gap-2 sm:gap-2.5" data-code-group="pairing_code">
+                            <div class="grid grid-cols-6 gap-1.5 sm:gap-2.5 max-w-sm" data-code-group="pairing_code">
                                 @for ($i = 0; $i < 6; $i++)
                                     <input type="text" inputmode="text" maxlength="1" autocomplete="off"
                                            aria-label="รหัสหลักที่ {{ $i + 1 }}"
-                                           class="keycap-slot w-11 h-14 sm:w-13 sm:h-16 rounded-2xl bg-[#FFFBF4] text-center font-mono text-xl sm:text-2xl font-extrabold uppercase text-ink"
+                                           class="keycap-slot w-full h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[#FFFBF4] text-center font-mono text-lg sm:text-2xl font-extrabold uppercase text-ink"
                                            placeholder="•">
                                 @endfor
                             </div>
@@ -183,7 +183,7 @@
                         </div>
 
                         <button type="submit"
-                                class="keycap-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[#06D6A0] hover:bg-[#05C090] px-6 py-3.5 text-sm font-extrabold text-ink">
+                                class="keycap-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#06D6A0] hover:bg-[#05C090] px-6 py-3.5 text-sm font-extrabold text-ink">
                             <span>ซิงก์บัญชีเข้ากับเครื่องนี้</span>
                             <span>→</span>
                         </button>
@@ -235,19 +235,19 @@
 
                     <!-- QR Camera Scanner Modal -->
                     <div id="qr-scanner-modal" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
-                        <div class="pop-card rounded-3xl bg-white max-w-md w-full overflow-hidden">
+                        <div class="pop-card rounded-3xl bg-white max-w-md w-full max-h-[90vh] overflow-y-auto">
                             <div class="bg-[#FFD166] border-b-2 border-ink px-5 py-3.5 flex items-center justify-between">
                                 <div class="font-extrabold text-sm text-ink flex items-center gap-2">
                                     <span>📷</span>
                                     <span>ส่องกล้องไปที่ QR Code บนหน้าจอกล่อง</span>
                                 </div>
                                 <button type="button" id="close-qr-scan-btn"
-                                        class="rounded-xl bg-white border-2 border-ink px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-[#FFE8EC]">
+                                        class="rounded-xl bg-white border-2 border-ink px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-[#FFE8EC] shrink-0">
                                     ปิด ✕
                                 </button>
                             </div>
-                            <div class="p-5 space-y-3">
-                                <div id="qr-reader" class="w-full rounded-2xl overflow-hidden border-2 border-ink bg-black min-h-[260px]"></div>
+                            <div class="p-4 sm:p-5 space-y-3">
+                                <div id="qr-reader" class="w-full rounded-2xl overflow-hidden border-2 border-ink bg-black min-h-[240px]"></div>
                                 <div id="qr-scan-status" class="text-xs font-bold text-center text-ink/75">กำลังเปิดกล้อง...</div>
                             </div>
                         </div>
@@ -282,9 +282,9 @@
                                         คัดลอกรหัส
                                     </button>
                                 </div>
-                                <div class="flex items-center justify-center gap-1.5 py-1">
+                                <div class="grid grid-cols-6 gap-1.5 max-w-[270px] mx-auto py-1">
                                     @foreach (str_split($physicalDevice->box_code) as $ch)
-                                        <span class="w-9 h-11 rounded-xl bg-white border-2 border-ink shadow-[0_2px_0_#1E1B2E] flex items-center justify-center font-mono text-lg font-extrabold text-ink">{{ $ch }}</span>
+                                        <span class="w-full h-11 rounded-xl bg-white border-2 border-ink shadow-[0_2px_0_#1E1B2E] flex items-center justify-center font-mono text-lg font-extrabold text-ink">{{ $ch }}</span>
                                     @endforeach
                                 </div>
                                 <p class="text-[11px] text-center text-ink/60">ส่งรหัส 6 หลักนี้ให้คู่ของคุณใช้กรอกเชื่อมกล่องเข้าหากัน</p>
@@ -317,7 +317,7 @@
                             <summary class="cursor-pointer font-bold text-ink/55 hover:text-ink select-none">
                                 จัดการการเชื่อมต่อเครื่อง
                             </summary>
-                            <div class="mt-3 rounded-2xl bg-[#FFF5F7] border border-[#FF5470]/40 p-3.5 flex items-center justify-between gap-3">
+                            <div class="mt-3 rounded-2xl bg-[#FFF5F7] border border-[#FF5470]/40 p-3.5 flex flex-wrap items-center justify-between gap-3">
                                 <span class="text-ink/75">ต้องการย้ายไปผูกกับเครื่องอื่น?</span>
                                 <form method="POST" action="{{ route('devices.unclaim') }}" onsubmit="return confirm('ยืนยันยกเลิกซิงก์เครื่องนี้หรือไม่?')">
                                     @csrf
@@ -335,27 +335,27 @@
                 <div class="lg:col-span-7">
                     @if ($partnerDevice && ! $partnerDevice->is_virtual)
                         <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                            <div class="bg-[#E4E1FF] border-b-2 border-ink px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-2xl bg-[#FF5470] border-2 border-ink flex items-center justify-center text-white text-lg shadow-[0_2px_0_#1E1B2E]">
+                            <div class="bg-[#E4E1FF] border-b-2 border-ink px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-2xl bg-[#FF5470] border-2 border-ink flex items-center justify-center text-white text-lg shadow-[0_2px_0_#1E1B2E] shrink-0">
                                         💌
                                     </div>
-                                    <div>
-                                        <div class="text-[11px] font-bold text-ink/70">เชื่อมต่อคู่กับ ({{ $partnerDevice->box_code }})</div>
-                                        <h3 class="text-lg font-extrabold text-ink leading-tight">
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-bold text-ink/70 truncate">เชื่อมต่อคู่กับ ({{ $partnerDevice->box_code }})</div>
+                                        <h3 class="text-lg font-extrabold text-ink leading-tight truncate">
                                             {{ $partnerDevice->name }} · {{ $partnerDevice->user?->name }}
                                         </h3>
                                     </div>
                                 </div>
 
                                 <span id="partner-status-badge"
-                                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold {{ $partnerDevice->isOnline() ? 'bg-[#D3F9E8] text-ink' : 'bg-white text-ink/60' }}">
+                                      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold shrink-0 {{ $partnerDevice->isOnline() ? 'bg-[#D3F9E8] text-ink' : 'bg-white text-ink/60' }}">
                                     <span id="partner-status-dot" class="w-2 h-2 rounded-full {{ $partnerDevice->isOnline() ? 'bg-[#06D6A0]' : 'bg-slate-400' }}"></span>
                                     <span id="partner-status-text">{{ $partnerDevice->isOnline() ? 'ออนไลน์' : 'ออฟไลน์' }}</span>
                                 </span>
                             </div>
 
-                            <div class="p-6 space-y-4">
+                            <div class="p-4 sm:p-6 space-y-4">
                                 <div>
                                     <div class="text-xs font-extrabold text-ink mb-2">เลือกคำอ้อนด่วน หรือพิมพ์ข้อความพิเศษให้น้องหมาคาบจดหมายวิ่งไปบอกแฟน (รองรับภาษาไทย + อังกฤษ)</div>
                                     <div class="flex flex-wrap gap-2">
@@ -400,12 +400,12 @@
                     @else
                         <!-- Not Paired Yet: Enter Partner's 6-Char Box Code -->
                         <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                            <div class="bg-[#E4E1FF] border-b-2 border-ink px-6 py-4">
+                            <div class="bg-[#E4E1FF] border-b-2 border-ink px-4 sm:px-6 py-4">
                                 <div class="text-[11px] font-bold text-ink/70">ขั้นตอนที่ 2 — จับคู่กล่องเข้าหากัน</div>
                                 <h3 class="text-lg font-extrabold text-ink">กรอกรหัส Box 6 หลักของคู่ของคุณ</h3>
                             </div>
 
-                            <form method="POST" action="{{ route('devices.pair-box') }}" class="p-6 space-y-5">
+                            <form method="POST" action="{{ route('devices.pair-box') }}" class="p-4 sm:p-6 space-y-5">
                                 @csrf
                                 <input type="hidden" id="partner_box_code" name="partner_box_code" value="">
 
@@ -413,17 +413,17 @@
                                     ให้อีกฝ่ายผูกบัญชีเข้ากับเครื่องของเขาก่อน จากนั้นนำ <strong>รหัสประจำกล่อง (Box Code) 6 หลัก</strong> ของเขามากรอกด้านล่าง เมื่อเชื่อมกันแล้วจะกดปุ่มสวิตช์ส่งหัวใจหากันได้ทันที
                                 </p>
 
-                                <div class="flex items-center gap-2 sm:gap-2.5" data-code-group="partner_box_code">
+                                <div class="grid grid-cols-6 gap-1.5 sm:gap-2.5 max-w-sm" data-code-group="partner_box_code">
                                     @for ($i = 0; $i < 6; $i++)
                                         <input type="text" inputmode="text" maxlength="1" autocomplete="off"
                                                aria-label="รหัสกล่องคู่หลักที่ {{ $i + 1 }}"
-                                               class="keycap-slot w-11 h-14 sm:w-12 sm:h-15 rounded-2xl bg-[#FFFBF4] text-center font-mono text-xl font-extrabold uppercase text-ink"
+                                               class="keycap-slot w-full h-12 sm:h-14 rounded-xl sm:rounded-2xl bg-[#FFFBF4] text-center font-mono text-lg sm:text-2xl font-extrabold uppercase text-ink"
                                                placeholder="•">
                                     @endfor
                                 </div>
 
                                 <button type="submit"
-                                        class="keycap-btn inline-flex items-center gap-2 rounded-2xl bg-[#6C5CE7] hover:bg-[#5B4BC4] px-6 py-3 text-sm font-extrabold text-white">
+                                        class="keycap-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#6C5CE7] hover:bg-[#5B4BC4] px-6 py-3 text-sm font-extrabold text-white">
                                     <span>เชื่อมกล่องทั้งสองเข้าด้วยกัน</span>
                                     <span>💞</span>
                                 </button>
@@ -435,7 +435,7 @@
 
             <!-- Colorful Weather & Air Quality Card (Clean Presets up front, Raw Coordinates neatly tucked!) -->
             <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                <div class="bg-[#D9F4FF] border-b-2 border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="bg-[#D9F4FF] border-b-2 border-ink px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <span class="w-10 h-10 rounded-2xl bg-[#FFD166] border-2 border-ink flex items-center justify-center text-xl shadow-[0_2px_0_#1E1B2E]">🌤️</span>
                         <div>
@@ -459,7 +459,7 @@
                     </div>
                 </div>
 
-                <div class="p-5 md:p-6 space-y-4">
+                <div class="p-4 sm:p-6 space-y-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-ink/70 mr-1">เปลี่ยนจังหวัดด่วน:</span>
                         <button type="button" onclick="applyPreset('Bangkok', 13.7563, 100.5018)" class="rounded-full bg-[#FFFBF4] hover:bg-[#FFD166] border-2 border-ink px-3.5 py-1 text-xs font-bold text-ink transition">กรุงเทพฯ</button>
@@ -528,9 +528,9 @@
                 ];
             @endphp
             <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                <div class="bg-[#FFE8EC] border-b-2 border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="bg-[#FFE8EC] border-b-2 border-ink px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <span class="w-10 h-10 rounded-2xl bg-[#FFD166] border-2 border-ink flex items-center justify-center text-xl shadow-[0_2px_0_#1E1B2E]">⚙️</span>
+                        <span class="w-10 h-10 rounded-2xl bg-[#FFD166] border-2 border-ink flex items-center justify-center text-xl shadow-[0_2px_0_#1E1B2E] shrink-0">⚙️</span>
                         <div>
                             <div class="text-[11px] font-bold text-ink/65">ซิงก์อัตโนมัติ 2 ทางระหว่างหน้าเว็บกับตัวเครื่อง Missing Box</div>
                             <h3 class="text-base md:text-lg font-extrabold text-ink">ตั้งค่าแจ้งเตือนราคาทอง · ภาษา · เวลา · หน้าจอ</h3>
@@ -541,7 +541,7 @@
                     </span>
                 </div>
 
-                <form method="POST" action="{{ route('devices.settings') }}" class="p-5 md:p-6 space-y-5">
+                <form method="POST" action="{{ route('devices.settings') }}" class="p-4 sm:p-6 space-y-5">
                     @csrf
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <!-- Gold Alert Box (7 cols) -->
@@ -641,7 +641,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <span class="text-xs text-ink/60">แก้บนหน้าจอเครื่องโดยตรงก็ซิงก์กลับมาที่เว็บนี้เช่นกัน</span>
                         <button type="submit"
-                                class="keycap-btn rounded-2xl bg-[#06D6A0] hover:bg-[#05C090] px-5 py-2.5 text-sm font-extrabold text-ink">
+                                class="keycap-btn w-full sm:w-auto text-center rounded-2xl bg-[#06D6A0] hover:bg-[#05C090] px-5 py-2.5 text-sm font-extrabold text-ink">
                             บันทึกและซิงก์ไปยังตัวเครื่อง ✓
                         </button>
                     </div>
@@ -650,7 +650,7 @@
 
             <!-- Postcard Timeline (Recent Heart Messages with Exact Send/Receive Timestamps) -->
             <div class="pop-card rounded-3xl overflow-hidden bg-white">
-                <div class="bg-[#FFF3C4] border-b-2 border-ink px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="bg-[#FFF3C4] border-b-2 border-ink px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="text-lg">📮</span>
                         <h3 class="text-base font-extrabold text-ink">ประวัติการส่ง-รับความคิดถึง (เวลาไทย)</h3>
@@ -665,7 +665,7 @@
                     </div>
                 </div>
 
-                <div id="messages-feed" class="p-5 space-y-2.5">
+                <div id="messages-feed" class="p-4 sm:p-5 space-y-2.5">
                     @forelse ($messages as $msg)
                         @php
                             $isPower = ($msg->kind ?? 'missing') === 'power_missing';
@@ -692,11 +692,11 @@
                                         <span>{{ $msg->senderDevice->name }} <span class="text-[#FF5470]">→</span> {{ $msg->recipientDevice->name }}</span>
                                         <span class="font-mono font-semibold text-ink/55">ส่ง {{ $sentStr }}</span>
                                     </div>
-                                    <div class="text-sm font-medium text-ink/85 truncate mt-0.5">{{ $msg->message_text }}</div>
+                                    <div class="text-sm font-medium text-ink/85 break-words mt-0.5">{{ $msg->message_text }}</div>
                                 </div>
                             </div>
 
-                            <span class="px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold {{ $statusCls }}">
+                            <span class="px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold shrink-0 {{ $statusCls }}">
                                 {{ $statusLabel }}
                             </span>
                         </div>
@@ -843,7 +843,8 @@
             }
             if (statusEl) statusEl.textContent = 'กำลังเปิดกล้อง...';
             html5Qr = new Html5Qrcode('qr-reader');
-            const cfg = { fps: 10, qrbox: { width: 220, height: 220 } };
+            const qrBoxSize = Math.min(220, Math.max(160, Math.floor(window.innerWidth * 0.6)));
+            const cfg = { fps: 10, qrbox: { width: qrBoxSize, height: qrBoxSize } };
             try {
                 await html5Qr.start({ facingMode: 'environment' }, cfg, onScanSuccess, () => {});
                 scanning = true;
@@ -1030,10 +1031,10 @@
                                     <span>${escapeHtml(msg.from_name)} <span class="text-[#FF5470]">→</span> ${escapeHtml(msg.to_name)}</span>
                                     <span class="font-mono font-semibold text-ink/55">ส่ง ${escapeHtml(sentLabel)}</span>
                                 </div>
-                                <div class="text-sm font-medium text-ink/85 truncate mt-0.5">${escapeHtml(msg.text)}</div>
+                                <div class="text-sm font-medium text-ink/85 break-words mt-0.5">${escapeHtml(msg.text)}</div>
                             </div>
                         </div>
-                        <span class="px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold ${st.cls}">
+                        <span class="px-3 py-1 rounded-full border-2 border-ink text-xs font-extrabold shrink-0 ${st.cls}">
                             ${escapeHtml(st.label)}
                         </span>
                     </div>

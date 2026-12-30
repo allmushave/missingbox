@@ -68,8 +68,8 @@
                     @if ($activeRelease)
                         <div class="rounded-2xl bg-[#FFFBF4] border-2 border-ink p-3.5 space-y-2 text-xs">
                             <div class="flex justify-between gap-2">
-                                <span class="text-ink/60 font-bold">ไฟล์ไบนารี:</span>
-                                <span class="font-mono font-extrabold text-ink">{{ $activeRelease['file'] }}</span>
+                                <span class="text-ink/60 font-bold shrink-0">ไฟล์ไบนารี:</span>
+                                <span class="font-mono font-extrabold text-ink break-all text-right">{{ $activeRelease['file'] }}</span>
                             </div>
                             <div class="flex justify-between gap-2">
                                 <span class="text-ink/60 font-bold">ขนาดไฟล์:</span>
@@ -77,8 +77,8 @@
                             </div>
                             @if (! empty($activeRelease['sha256']))
                                 <div class="flex justify-between gap-2">
-                                    <span class="text-ink/60 font-bold">SHA-256:</span>
-                                    <span class="font-mono font-bold text-ink">{{ $activeRelease['sha256'] }}...</span>
+                                    <span class="text-ink/60 font-bold shrink-0">SHA-256:</span>
+                                    <span class="font-mono font-bold text-ink break-all text-right">{{ $activeRelease['sha256'] }}...</span>
                                 </div>
                             @endif
                             @if (! empty($activeRelease['notes']))
@@ -122,9 +122,9 @@
                     @if ($devices->isEmpty())
                         <div class="text-xs font-bold text-ink/60 py-6 text-center">ยังไม่มีเครื่อง ESP32 ลงทะเบียนในฐานข้อมูล</div>
                     @else
-                        <table class="w-full text-left border-collapse text-xs">
+                        <table class="w-full min-w-[460px] text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b-2 border-ink/15 text-ink/60">
+                                <tr class="border-b-2 border-ink/15 text-ink/60 whitespace-nowrap">
                                     <th class="py-2 pr-3 font-extrabold">กล่อง / UID</th>
                                     <th class="py-2 pr-3 font-extrabold">เจ้าของ</th>
                                     <th class="py-2 pr-3 font-extrabold">เวอร์ชัน</th>
@@ -158,7 +158,7 @@
                                                 <span class="text-ink/45">ยังไม่รายงาน</span>
                                             @endif
                                         </td>
-                                        <td class="py-2.5">
+                                        <td class="py-2.5 whitespace-nowrap">
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-ink text-[11px] font-bold {{ $online ? 'bg-[#D3F9E8]' : 'bg-white text-ink/55' }}">
                                                 <span class="w-2 h-2 rounded-full {{ $online ? 'bg-[#06D6A0]' : 'bg-slate-400' }}"></span>
                                                 {{ $online ? 'ออนไลน์' : ($dev->last_seen_at?->diffForHumans() ?? 'ออฟไลน์') }}
@@ -185,9 +185,9 @@
                 </span>
             </div>
 
-            <div class="p-6 space-y-4">
+            <div class="p-4 sm:p-6 space-y-4">
                 @forelse ($releases as $rel)
-                    <div class="rounded-2xl border-2 border-ink p-5 {{ $rel['is_active'] ? 'bg-[#F0FDF7]' : 'bg-[#FFFBF4]' }}">
+                    <div class="rounded-2xl border-2 border-ink p-4 sm:p-5 {{ $rel['is_active'] ? 'bg-[#F0FDF7]' : 'bg-[#FFFBF4]' }}">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">

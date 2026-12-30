@@ -79,7 +79,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-sunny selection:text-ink">
+<body class="min-h-screen overflow-x-hidden font-sans antialiased selection:bg-sunny selection:text-ink">
     @yield('content')
 </body>
 </html>
