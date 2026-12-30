@@ -1,7 +1,19 @@
 [
   {
-    "version": "3.7.4",
+    "version": "3.7.5",
     "active": true,
+    "file": "missingbox-3.7.5.bin",
+    "released_at": "2026-12-30",
+    "notes": "Fix GPIO 27 physical button debounce/ghost triggers + faster combo & OTA auto-retry",
+    "changelog": [
+      "เพิ่มตัวกรองสัญญาณรบกวนและการเด้งของปุ่มกดจริง GPIO 27 (กดค้างนิ่ง 50 ms / ปล่อยนิ่ง 40 ms) แก้อาการปุ่มลั่นเองหรือเบิ้ลโดยไม่ตั้งใจ",
+      "ลดเวลารอกดเบิ้ล Power Missing จาก 450 ms เหลือ 320 ms เพื่อให้กดส่ง 1 ครั้งตอบสนองไวขึ้น",
+      "ปรับระบบ OTA ให้หยุดงานซิงก์ HTTPS เบื้องหลังจนเสร็จก่อนดาวน์โหลด พร้อมลองเชื่อมต่อซ้ำอัตโนมัติสูงสุด 3 รอบ แก้ปัญหา connect fail"
+    ]
+  },
+  {
+    "version": "3.7.4",
+    "active": false,
     "file": "missingbox-3.7.4.bin",
     "released_at": "2026-12-30",
     "notes": "Hotfix v3.7.4: restore stable LCD init (fix v3.7.3 white screen) + optional force OTA recovery",
