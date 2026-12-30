@@ -1,7 +1,30 @@
 [
   {
-    "version": "3.7.1",
+    "version": "3.7.3",
     "active": true,
+    "file": "missingbox-3.7.3.bin",
+    "released_at": "2026-12-30",
+    "notes": "Fix CYD ST7789 soft-reboot white screen + NVS display cache & auto server URL",
+    "changelog": [
+      "ส่งคำสั่ง Hardware Software-Reset (0x01) ให้จอ ST7789/ILI9341 ทุกครั้งที่บูต แก้ปัญหาจอขาวหลังรีบูต OTA",
+      "บันทึกชนิดจอลงหน่วยความจำถาวร (NVS) ป้องกันการอ่าน ID จอผิดพลาดตอน Soft-Reboot",
+      "ยังคงสลับ SERVER ไปยัง https://missingbox.allmus.co.th อัตโนมัติเมื่ออัปเดต"
+    ]
+  },
+  {
+    "version": "3.7.2",
+    "active": false,
+    "file": "missingbox-3.7.2.bin",
+    "released_at": "2026-12-30",
+    "notes": "Auto-migrate server URL to https://missingbox.allmus.co.th & TLS fix",
+    "changelog": [
+      "สลับ SERVER ในตัวเครื่องจาก IP ทดสอบใน LAN ไปเป็น https://missingbox.allmus.co.th อัตโนมัติหลังอัปเดต",
+      "ตั้งค่า HTTPS TLS ให้เชื่อมต่อโดเมนจริงได้เสถียรทันที"
+    ]
+  },
+  {
+    "version": "3.7.1",
+    "active": false,
     "file": "missingbox-3.7.1.bin",
     "released_at": "2026-12-30",
     "notes": "OTA test release v3.7.1 — Manual Wi-Fi update & live firmware reporting",
