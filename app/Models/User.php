@@ -28,6 +28,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -60,16 +61,6 @@ class User extends Authenticatable
      */
     public function isAdmin(): bool
     {
-        if ((int) $this->id === 1) {
-            return true;
-        }
-
-        $raw = (string) env('ADMIN_EMAILS', 'user1@hotmail.com');
-        $adminEmails = array_filter(array_map(
-            static fn (string $email): string => strtolower(trim($email)),
-            explode(',', $raw)
-        ));
-
-        return in_array(strtolower((string) $this->email), $adminEmails, true);
+        return (bool) $this->is_admin;
     }
 }

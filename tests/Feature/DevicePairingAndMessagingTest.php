@@ -558,6 +558,7 @@ class DevicePairingAndMessagingTest extends TestCase
 
     public function test_admin_firmware_page_shows_versions_and_blocks_non_admin(): void
     {
+        // Even user ID=1 or user1@hotmail.com is NOT admin by default until explicitly granted via Artisan
         $admin = \App\Models\User::factory()->create([
             'email' => 'user1@hotmail.com',
         ]);
@@ -570,11 +571,19 @@ class DevicePairingAndMessagingTest extends TestCase
         $prevOverride = $hadOverride ? file_get_contents($activeOverridePath) : null;
 
         try {
+            $this->actingAs($admin)
+                ->get('/admin/firmware')
+                ->assertForbidden();
+
             $this->actingAs($other)
                 ->get('/admin/firmware')
                 ->assertForbidden();
 
-            $this->actingAs($admin)
+            $this->artisan('user:make-admin', ['email' => 'user1@hotmail.com'])
+                ->assertExitCode(0);
+            $this->assertTrue($admin->fresh()->isAdmin());
+
+            $this->actingAs($admin->fresh())
                 ->get('/admin/firmware')
                 ->assertOk()
                 ->assertSee('v3.7.0')
@@ -582,15 +591,23 @@ class DevicePairingAndMessagingTest extends TestCase
                 ->assertSee('v3.6.0');
 
             // Admin can pause and re-activate 3.7.0
-            $this->actingAs($admin)
+            $this->actingAs($admin->fresh())
                 ->post('/admin/firmware/activate', ['version' => ''])
                 ->assertRedirect();
             $this->assertSame('__PAUSED__', trim((string) file_get_contents($activeOverridePath)));
 
-            $this->actingAs($admin)
+            $this->actingAs($admin->fresh())
                 ->post('/admin/firmware/activate', ['version' => '3.7.0'])
                 ->assertRedirect();
             $this->assertSame('3.7.0', trim((string) file_get_contents($activeOverridePath)));
+
+            $this->artisan('user:make-admin', ['email' => 'user1@hotmail.com', '--revoke' => true])
+                ->assertExitCode(0);
+            $this->assertFalse($admin->fresh()->isAdmin());
+
+            $this->actingAs($admin->fresh())
+                ->get('/admin/firmware')
+                ->assertForbidden();
         } finally {
             if ($hadOverride && $prevOverride !== null) {
                 file_put_contents($activeOverridePath, $prevOverride);
