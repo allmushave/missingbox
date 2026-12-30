@@ -503,11 +503,11 @@ class DevicePairingAndMessagingTest extends TestCase
                 ->assertJsonPath('firmware', null);
             $this->assertSame('3.6.0', $dev->fresh()->firmware_version);
 
-            // 2. Git-tracked active release (3.7.3) appears when unpaused, and ?fw=3.7.0 records update log
+            // 2. Git-tracked active release (3.7.4) appears when unpaused, and ?fw=3.7.0 records update log
             unlink($activeOverridePath);
             $this->getJson('/api/v1/device/poll?fw=3.7.0', $headers)
                 ->assertOk()
-                ->assertJsonPath('firmware.version', '3.7.3');
+                ->assertJsonPath('firmware.version', '3.7.4');
             $this->assertDatabaseHas('firmware_update_logs', [
                 'device_id' => $dev->id,
                 'from_version' => '3.6.0',
@@ -529,14 +529,14 @@ class DevicePairingAndMessagingTest extends TestCase
             $payload = str_repeat("ESP32_FIRMWARE_TEST_", 8);
             file_put_contents($binPath, $payload);
             file_put_contents($manifestPath, json_encode([
-                'version' => '3.7.4',
+                'version' => '3.7.5',
                 'file' => 'test_ota_dummy.bin',
                 'notes' => 'Test OTA build',
             ]));
 
             $this->getJson('/api/v1/device/poll', $headers)
                 ->assertOk()
-                ->assertJsonPath('firmware.version', '3.7.4')
+                ->assertJsonPath('firmware.version', '3.7.5')
                 ->assertJsonPath('firmware.size', strlen($payload))
                 ->assertJsonPath('firmware.notes', 'Test OTA build');
         } finally {

@@ -1,7 +1,19 @@
 [
   {
-    "version": "3.7.3",
+    "version": "3.7.4",
     "active": true,
+    "file": "missingbox-3.7.4.bin",
+    "released_at": "2026-12-30",
+    "notes": "Hotfix v3.7.4: restore stable LCD init (fix v3.7.3 white screen) + optional force OTA recovery",
+    "changelog": [
+      "ถอดคำสั่ง SWRESET (0x01) และ NVS disp_drv cache ออก กลับมาใช้ตัวเริ่มจอเสถียรชุดเดิมจาก v3.7.0–v3.7.2 แก้ปัญหาจอขาวเส้นๆ ใน v3.7.3",
+      "รีเซ็ตค่า disp_drv ใน NVS เป็น Auto (0) อัตโนมัติตอนบูตเพื่อให้ตรวจจับชิปจอ ILI9341 / ST7789 ถูกต้องทุกเครื่อง",
+      "เพิ่มรองรับ firmware.force จากฝั่งเซิร์ฟเวอร์สำหรับสั่งบังคับอัปเดตระยะไกลในกรณีฉุกเฉิน (ปกติยังคงเป็น Manual Update)"
+    ]
+  },
+  {
+    "version": "3.7.3",
+    "active": false,
     "file": "missingbox-3.7.3.bin",
     "released_at": "2026-12-30",
     "notes": "Fix CYD ST7789 soft-reboot white screen + NVS display cache & auto server URL",
