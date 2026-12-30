@@ -43,14 +43,14 @@
 
                 <div>
                     <label for="password" class="block text-xs font-bold text-ink mb-1.5">รหัสผ่าน</label>
-                    <input id="password" name="password" type="password" required
+                    <input id="password" name="password" type="password" minlength="8" required
                            class="w-full rounded-2xl bg-[#FFFBF4] border-2 border-ink px-4 py-2.5 text-sm font-medium text-ink placeholder-ink/35 focus:bg-[#FFF7D6] focus:outline-none"
-                           placeholder="อย่างน้อย 7 ตัวอักษร">
+                           placeholder="อย่างน้อย 8 ตัวอักษร">
                 </div>
 
                 <div>
                     <label for="password_confirmation" class="block text-xs font-bold text-ink mb-1.5">ยืนยันรหัสผ่านอีกครั้ง</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" required
+                    <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" required
                            class="w-full rounded-2xl bg-[#FFFBF4] border-2 border-ink px-4 py-2.5 text-sm font-medium text-ink placeholder-ink/35 focus:bg-[#FFF7D6] focus:outline-none"
                            placeholder="••••••••">
                 </div>

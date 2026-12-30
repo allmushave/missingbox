@@ -46,6 +46,10 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
+        ], [
+            'email.unique' => 'อีเมลนี้ถูกใช้งานแล้ว',
+            'password.min' => 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร',
+            'password.confirmed' => 'รหัสผ่านทั้งสองช่องไม่ตรงกัน',
         ]);
 
         $user = User::create([
