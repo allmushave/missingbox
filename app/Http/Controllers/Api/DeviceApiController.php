@@ -152,7 +152,7 @@ class DeviceApiController extends Controller
                 ->with('senderDevice.user')
                 ->where('recipient_device_id', $device->id)
                 ->whereIn('status', [HeartMessage::STATUS_QUEUED, HeartMessage::STATUS_DELIVERED])
-                ->oldest('id')
+                ->latest('id')
                 ->first();
 
             if ($pending && $pending->status === HeartMessage::STATUS_QUEUED) {
@@ -289,12 +289,33 @@ class DeviceApiController extends Controller
         }
 
         if ($message->status !== HeartMessage::STATUS_READ) {
+            $ackAt = now();
             $message->update([
                 'status' => HeartMessage::STATUS_READ,
-                'delivered_at' => $message->delivered_at ?? now(),
-                'read_at' => now(),
+                'delivered_at' => $message->delivered_at ?? $ackAt,
+                'read_at' => $ackAt,
             ]);
+        } else {
+            $ackAt = now();
         }
+
+        HeartMessage::query()
+            ->where('recipient_device_id', $device->id)
+            ->where('id', '<', $message->id)
+            ->whereIn('status', [HeartMessage::STATUS_QUEUED, HeartMessage::STATUS_DELIVERED])
+            ->whereNull('delivered_at')
+            ->update([
+                'delivered_at' => $ackAt,
+            ]);
+
+        HeartMessage::query()
+            ->where('recipient_device_id', $device->id)
+            ->where('id', '<', $message->id)
+            ->whereIn('status', [HeartMessage::STATUS_QUEUED, HeartMessage::STATUS_DELIVERED])
+            ->update([
+                'status' => HeartMessage::STATUS_READ,
+                'read_at' => $ackAt,
+            ]);
 
         return response()->json([
             'ok' => true,

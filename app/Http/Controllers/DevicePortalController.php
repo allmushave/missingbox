@@ -239,11 +239,13 @@ class DevicePortalController extends Controller
             ? "{$myBox->name} คิดถึงมากกก!! ♥♥♥"
             : "{$myBox->name} คิดถึงนะ ♥";
 
+        $finalText = $rawText !== '' ? $rawText : $defaultMsg;
+
         HeartMessage::create([
             'event_id' => 'web-'.Str::uuid(),
             'sender_device_id' => $myBox->id,
             'recipient_device_id' => $myBox->paired_device_id,
-            'message_text' => $rawText !== '' ? $rawText : $defaultMsg,
+            'message_text' => $finalText,
             'kind' => $kind,
             'status' => HeartMessage::STATUS_QUEUED,
         ]);
@@ -252,7 +254,7 @@ class DevicePortalController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('status_message', "ส่ง {$kindLabel} จาก {$myBox->name} ไปยัง {$myBox->pairedDevice->name} แล้ว ♥");
+            ->with('status_message', "ส่ง {$kindLabel}: \"{$finalText}\" จาก {$myBox->name} ไปยัง {$myBox->pairedDevice->name} แล้ว ♥");
     }
 
     /**

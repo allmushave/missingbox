@@ -617,4 +617,72 @@ class DevicePairingAndMessagingTest extends TestCase
             }
         }
     }
+
+    public function test_latest_custom_web_message_takes_priority_over_older_unread_preset_and_ack_clears_queue(): void
+    {
+        $userA = User::factory()->create(['name' => 'Natzup']);
+        $userB = User::factory()->create(['name' => 'Manow']);
+
+        [$tokA, $hashA] = Device::issueToken();
+        [$tokB, $hashB] = Device::issueToken();
+
+        $boxA = Device::create([
+            'user_id' => $userA->id,
+            'device_uid' => 'MBX-BOX-A',
+            'box_code' => 'AAAAAA',
+            'name' => 'Natzup',
+            'is_virtual' => false,
+            'api_token_hash' => $hashA,
+        ]);
+
+        $boxB = Device::create([
+            'user_id' => $userB->id,
+            'device_uid' => 'MBX-BOX-B',
+            'box_code' => 'BBBBBB',
+            'name' => 'Manow',
+            'is_virtual' => false,
+            'api_token_hash' => $hashB,
+            'paired_device_id' => $boxA->id,
+        ]);
+        $boxA->update(['paired_device_id' => $boxB->id]);
+
+        // 1. Older unread preset message still waiting while partner box was offline
+        $olderMsg = HeartMessage::create([
+            'event_id' => 'old-preset-1',
+            'sender_device_id' => $boxA->id,
+            'recipient_device_id' => $boxB->id,
+            'message_text' => 'Natzup คิดถึงนะ ♥',
+            'kind' => HeartMessage::KIND_MISSING,
+            'status' => HeartMessage::STATUS_QUEUED,
+        ]);
+
+        // 2. User types a custom message on the web portal and clicks Send
+        $this->actingAs($userA)
+            ->post(route('devices.box-send'), [
+                'message' => 'กลับบ้านกี่โมง เค้าคิดถึง',
+                'kind' => HeartMessage::KIND_MISSING,
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $newerMsg = HeartMessage::where('event_id', '!=', $olderMsg->event_id)->latest('id')->firstOrFail();
+        $this->assertSame('กลับบ้านกี่โมง เค้าคิดถึง', $newerMsg->message_text);
+
+        // 3. Partner box polls and receives the latest custom message instead of getting stuck on the old preset
+        $headersB = ['Authorization' => 'Bearer '.$tokB];
+        $this->getJson('/api/v1/device/poll', $headersB)
+            ->assertOk()
+            ->assertJsonPath('pending_message.event_id', $newerMsg->event_id)
+            ->assertJsonPath('pending_message.text', 'กลับบ้านกี่โมง เค้าคิดถึง');
+
+        // 4. Partner box acknowledges the latest message -> older unread messages are cleared too
+        $this->postJson('/api/v1/device/ack', ['event_id' => $newerMsg->event_id], $headersB)
+            ->assertOk()
+            ->assertJsonPath('status', HeartMessage::STATUS_READ);
+
+        $this->assertSame(HeartMessage::STATUS_READ, $olderMsg->fresh()->status);
+
+        $this->getJson('/api/v1/device/poll', $headersB)
+            ->assertOk()
+            ->assertJsonPath('pending_message', null);
+    }
 }
